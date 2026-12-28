@@ -121,13 +121,28 @@ pub struct CanonicalMatchSnapshot {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MatchError {
     message: String,
+    refused: bool,
 }
 impl MatchError {
     #[must_use]
     pub fn new(message: impl Into<String>) -> Self {
         Self {
             message: message.into(),
+            refused: false,
         }
+    }
+    /// A well-formed command the match does not take in its present state, such as one sent just
+    /// before its player was eliminated. Nothing changed, and the player may keep playing.
+    #[must_use]
+    pub fn refused(message: impl Into<String>) -> Self {
+        Self {
+            refused: true,
+            ..Self::new(message)
+        }
+    }
+    #[must_use]
+    pub fn is_refusal(&self) -> bool {
+        self.refused
     }
     #[must_use]
     pub fn message(&self) -> &str {
@@ -296,14 +311,14 @@ impl BattleRoyaleMatch {
         command: MatchCommand,
     ) -> Result<(), MatchError> {
         if self.phase == MatchPhase::Finished {
-            return Err(MatchError::new("match is finished"));
+            return Err(MatchError::refused("match is finished"));
         }
         let player = self
             .players
             .get(&player_id)
             .ok_or_else(|| MatchError::new("unknown player"))?;
         if !player.alive() {
-            return Err(MatchError::new("player is eliminated"));
+            return Err(MatchError::refused("player is eliminated"));
         }
         if sequence == 0 || sequence <= player.last_sequence {
             return Err(MatchError::new("command sequence is stale"));
@@ -311,7 +326,7 @@ impl BattleRoyaleMatch {
         match command {
             MatchCommand::SelectBuild(build) => {
                 if self.phase != MatchPhase::Waiting {
-                    return Err(MatchError::new("loadouts are locked for this life"));
+                    return Err(MatchError::refused("loadouts are locked for this life"));
                 }
                 // Prepare replacement before committing: a failed setup never retires the guest.
                 let mut prepared = ZoneSimulation::from_snapshot(
@@ -344,6 +359,7 @@ impl BattleRoyaleMatch {
                     ZoneCommand::Move { .. }
                         | ZoneCommand::Jump
                         | ZoneCommand::Roll
+                        | ZoneCommand::Rise(_)
                         | ZoneCommand::SetWeaponDrawn(_)
                         | ZoneCommand::SelectTarget(_)
                         | ZoneCommand::Chat { .. }
@@ -359,7 +375,7 @@ impl BattleRoyaleMatch {
                         | ZoneCommand::CancelCast
                 );
                 if !noncombat && !(combat && self.phase == MatchPhase::Combat) {
-                    return Err(MatchError::new(
+                    return Err(MatchError::refused(
                         "character command is unavailable in this match phase",
                     ));
                 }
