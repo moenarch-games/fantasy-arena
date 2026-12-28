@@ -291,7 +291,14 @@ impl GameSimulation for BattleRoyaleGameServerAdapter {
     }
 }
 
+/// A refusal is recoverable: the player hears why and stays connected. Any other error ends the
+/// connection.
 fn map_match_error(error: battle_royale_core::MatchError) -> SimulationError {
+    if error.is_refusal()
+        && let Ok(refusal) = SimulationError::command_rejected(error.message().into())
+    {
+        return refusal;
+    }
     SimulationError::new(error.to_string())
 }
 
@@ -303,10 +310,10 @@ fn map_protocol_error(error: battle_royale_protocol::ProtocolError) -> Simulatio
 mod tests {
     use super::*;
     use battle_royale_core::{
-        DROP_DURATION_TICKS, LOBBY_COUNTDOWN_TICKS, MatchCommand, MatchPhase,
+        DROP_DURATION_TICKS, LOBBY_COUNTDOWN_TICKS, MatchCommand, MatchPhase, ZoneCommand,
     };
     use battle_royale_protocol::{decode_canonical_snapshot, decode_snapshot, encode_command};
-    use game_server::{RECONNECT_TOKEN_BYTES, ReconnectToken};
+    use game_server::{RECONNECT_TOKEN_BYTES, ReconnectToken, RuntimeError};
 
     fn token(value: u8) -> ReconnectToken {
         ReconnectToken([value; RECONNECT_TOKEN_BYTES])
@@ -376,6 +383,37 @@ mod tests {
         assert_eq!(adapter.sheet_acks.get(&1), Some(&sheets));
         assert!(adapter.remove_player(1));
         assert_eq!(adapter.sheet_acks.get(&1), None);
+    }
+
+    /// Space sends `Rise` with every jump, and a command can arrive just after its phase ended: neither
+    /// may cost the player the connection, which any error but a rejection does.
+    #[test]
+    fn a_command_the_phase_refuses_is_rejected_and_the_player_plays_on() {
+        let mut runtime = MatchRuntime::new(
+            BattleRoyaleGameServerAdapter::new(BattleMatchId::new(10)),
+            300,
+        );
+        let player = runtime.admit(token(1)).unwrap();
+        let mut submit = |sequence, command| {
+            runtime.submit_command(
+                player.player_id,
+                player.connection_epoch,
+                sequence,
+                &encode_command(MatchCommand::Character(command)),
+            )
+        };
+        submit(1, ZoneCommand::Rise(1)).unwrap();
+        // The lobby takes no combat command.
+        let release = ZoneCommand::ReleaseAbility {
+            ability: 1,
+            retired: false,
+        };
+        let Err(RuntimeError::Simulation(error)) = submit(2, release) else {
+            panic!("the lobby took a combat command");
+        };
+        assert!(error.command_rejection().is_some());
+        // The refusal used up no sequence.
+        submit(2, ZoneCommand::Jump).unwrap();
     }
 
     #[test]
