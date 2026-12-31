@@ -523,6 +523,7 @@ mod tests {
     use battle_royale_core::BattleRoyaleMatch;
     #[test]
     fn command_envelopes_preserve_shared_intents_and_validate_builds() {
+        battle_royale_core::install();
         let build = EphemeralCharacterBuild::standard(ClassChoice {
             class: PlayerClass::Arcanist,
             sex: Sex::Female,

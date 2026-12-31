@@ -1,8 +1,9 @@
 //! The mode consumes temporary builds through public MMORPG admission, not private state edits.
 use mmorpg_core::{
     CharacterId, CharacterPersistence, ClassChoice, EphemeralCharacterBuild, MAX_PLAYER_LEVEL,
-    PlayerClass, PlayerCombatPolicy, Sex, ZoneId, ZoneSimulation, greyhaven_vale,
+    PlayerClass, PlayerCombatPolicy, Sex, ZoneId, ZoneSimulation,
 };
+use mmorpg_greyhaven::greyhaven_vale;
 use std::sync::Arc;
 use strum::VariantArray;
 
@@ -20,6 +21,7 @@ fn every_class_can_enter_as_a_temporary_max_level_build_and_restore() {
             class,
             sex: Sex::Female,
         };
+        battle_royale_core::install();
         let build = EphemeralCharacterBuild::standard(choice).unwrap();
         zone.admit_ephemeral(player, &build).unwrap();
         let view = zone.snapshot_for_player(player).unwrap();

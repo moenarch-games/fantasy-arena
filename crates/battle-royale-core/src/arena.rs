@@ -100,6 +100,7 @@ pub const fn spawn_grid() -> SpawnGrid {
 }
 
 fn build_content() -> Result<Arc<ZoneContent>, ZoneError> {
+    crate::install();
     let Layout {
         colliders,
         ramps,
@@ -389,6 +390,7 @@ mod tests {
         let mut zone =
             ZoneSimulation::with_content(ZoneId::new(100), Arc::clone(&content)).unwrap();
         for player in 1..=crate::MAX_PLAYERS_PER_MATCH as u32 {
+            crate::install();
             let build = EphemeralCharacterBuild::standard(ClassChoice {
                 class: PlayerClass::VARIANTS[(player as usize - 1) % PlayerClass::VARIANTS.len()],
                 sex: Sex::Male,

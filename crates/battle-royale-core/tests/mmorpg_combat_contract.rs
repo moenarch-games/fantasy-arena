@@ -1,15 +1,18 @@
 //! Focused pinned MMORPG combat contract, alongside the composed runtime scenario.
-use mmorpg_core::{
-    EntityRef, PlayerCombatPolicy, ZoneCommand, ZoneId, ZoneSimulation, greyhaven_vale,
-};
+use mmorpg_core::{EntityRef, PlayerCombatPolicy, ZoneCommand, ZoneId, ZoneSimulation};
+use mmorpg_greyhaven::greyhaven_vale;
 use std::sync::Arc;
 
 #[test]
 fn pinned_mmorpg_combat_cast_hit_and_recovery_are_usable_by_the_mode() {
+    // The arena plays by the earlier combat, which Greyhaven itself no longer does.
     let safe = greyhaven_vale::content();
     assert_eq!(safe.player_combat_policy(), PlayerCombatPolicy::Safe);
-    let content =
-        Arc::new(Arc::unwrap_or_clone(safe).with_player_combat(PlayerCombatPolicy::FreeForAll));
+    let content = Arc::new(
+        Arc::unwrap_or_clone(safe)
+            .without_fight_rules()
+            .with_player_combat(PlayerCombatPolicy::FreeForAll),
+    );
     let mut zone = ZoneSimulation::with_content(ZoneId::new(100), Arc::clone(&content)).unwrap();
     for (player, class) in [(1, 2), (2, 0)] {
         zone.add_player(player).unwrap();
