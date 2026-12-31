@@ -118,6 +118,7 @@ async fn two_real_clients_select_builds_fight_and_receive_the_same_winner() {
         let victim = endpoint.connect(&url).await.unwrap();
         let second = welcome(&victim).await;
         assert_ne!(first.player_id, second.player_id);
+        battle_royale_core::install();
         let build = EphemeralCharacterBuild::standard(ClassChoice {
             class: PlayerClass::Arcanist,
             sex: Sex::Female,

@@ -154,6 +154,7 @@ impl Walker {
     fn new() -> Self {
         let mut zone =
             ZoneSimulation::with_content(ZoneId::new(31), arena::content().unwrap()).unwrap();
+        battle_royale_core::install();
         let build = EphemeralCharacterBuild::standard(ClassChoice {
             class: PlayerClass::Ranger,
             sex: Sex::Female,

@@ -18,6 +18,8 @@ publish = false
 game-server = { git = "https://github.com/moritzbrantner/game-server.git", branch = "main" }
 mmorpg-core = { git = "https://github.com/moritzbrantner/mmorpg.git", branch = "main" }
 mmorpg-protocol = { git = "https://github.com/moritzbrantner/mmorpg.git", branch = "main" }
+# The item catalogue and class kits builds are made of.
+mmorpg-greyhaven = { git = "https://github.com/moritzbrantner/mmorpg.git", branch = "main" }
 input-bindings-core = { git = "https://github.com/moritzbrantner/input-bindings.git", branch = "main" }
 battle-royale-core = { path = "crates/battle-royale-core" }
 battle-royale-protocol = { path = "crates/battle-royale-protocol" }

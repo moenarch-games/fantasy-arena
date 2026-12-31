@@ -21,6 +21,7 @@ fn lobby_selection_movement_and_phase_lock_share_real_character_state() {
         simulation.advance_tick().unwrap();
     }
     assert_eq!(simulation.phase(), MatchPhase::Waiting);
+    battle_royale_core::install();
     let build = EphemeralCharacterBuild::standard(ClassChoice {
         class: PlayerClass::Arcanist,
         sex: Sex::Female,

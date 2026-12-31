@@ -18,6 +18,7 @@ fn shared_hit_elimination_winner_duplicate_reconnect_and_restore_form_one_match(
     );
     let attacker = runtime.admit(token(1)).unwrap();
     let victim = runtime.admit(token(2)).unwrap();
+    battle_royale_core::install();
     let build = EphemeralCharacterBuild::standard(ClassChoice {
         class: battle_royale_core::PlayerClass::Arcanist,
         sex: battle_royale_core::Sex::Female,

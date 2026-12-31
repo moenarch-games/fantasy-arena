@@ -2,6 +2,10 @@
 
 pub mod arena;
 
+/// Makes the shared item catalogue and class kits this process's rules. A build is checked against
+/// them, so entry points call it before they read one; the arena content and the codec do too.
+pub use mmorpg_greyhaven::install;
+
 use mmorpg_core::{CanonicalZoneSnapshot, ZoneContent, ZoneId, ZoneSimulation, ZoneSnapshot};
 pub use mmorpg_core::{
     ClassChoice, EntityRef, EphemeralCharacterBuild, PlayerClass, PlayerId, Sex, ZoneCommand,
@@ -251,6 +255,7 @@ impl BattleRoyaleMatch {
     }
 
     pub fn add_player(&mut self, player_id: PlayerId) -> Result<(), MatchError> {
+        install();
         let build = EphemeralCharacterBuild::standard(ClassChoice {
             class: PlayerClass::Warden,
             sex: Sex::Male,
